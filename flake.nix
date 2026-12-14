@@ -4,7 +4,8 @@
 	inputs = {
 		#nixpkgs.url = "nixpkgs/nixos-25.05";
 		#nixpkgs.url = "nixpkgs/nixos-25.11";
-		nixpkgs.url = "nixpkgs/nixos-26.05";
+		#nixpkgs.url = "nixpkgs/nixos-26.05";
+		nixpkgs.url = "nixpkgs/nixos-26.11";
 
 		# Hyprland and the hy3 plugin come from nixpkgs (pkgs.hyprland and
 		# pkgs.hyprlandPlugins.hy3). nixpkgs builds the plugin against the same
@@ -24,14 +25,19 @@
 	outputs = { self, nixpkgs, brave, ... }:
 		let
 			system = "x86_64-linux";
+			braveOverlay = {
+				nixpkgs.overlays = [
+					(final: prev: { inherit (prev.callPackage "${brave}/brave" { }) brave; })
+				];
+			};
 		in {
 			nixosConfigurations.fanny = nixpkgs.lib.nixosSystem {
 				inherit system;
-				modules = [ brave.nixosModules.default ./configuration-fanny.nix ];
+				modules = [ braveOverlay ./configuration-fanny.nix ];
 			};
 			nixosConfigurations.harmony = nixpkgs.lib.nixosSystem {
 				inherit system;
-				modules = [ brave.nixosModules.default ./configuration-harmony.nix ];
+				modules = [ braveOverlay ./configuration-harmony.nix ];
 			};
 		};
 }
